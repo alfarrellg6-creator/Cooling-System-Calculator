@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC1250 Cooling System Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0e;
+  --bg2: #141416;
+  --bg3: #1c1c20;
+  --bg4: #24242a;
+  --border: #2a2a30;
+  --border2: #38383f;
+  --text: #e4e2d8;
+  --text2: #a09e93;
+  --text3: #6a685f;
+  --text4: #44433d;
+  --accent: #D4A843;
+  --accent2: #E8C468;
+  --green: #4ADE80;
+  --green2: #166534;
+  --red: #F87171;
+  --red2: #7F1D1D;
+  --orange: #FB923C;
+  --blue: #60A5FA;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+  --radius: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+
+/* ─── HEADER ─── */
+.header {
+  padding: 32px 0 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+.header .tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+.header h1 {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+.header .sub {
+  font-size: 13px;
+  color: var(--text3);
+  margin-top: 8px;
+}
+
+/* ─── TABS ─── */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg2);
+  border-radius: var(--radius);
+  padding: 4px;
+  margin-bottom: 28px;
+  overflow-x: auto;
+}
+.tab-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  transition: all 0.2s;
+  background: transparent;
+  color: var(--text3);
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--text2); }
+.tab-btn.active {
+  background: var(--bg3);
+  color: var(--accent);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+.panel { display: none; }
+.panel.active { display: block; animation: fadeUp 0.3s ease; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── CARD ─── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+}
+.card-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+/* ─── INPUT ─── */
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.input-row label {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text2);
+}
+.input-row input {
+  width: 100px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
+  text-align: right;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.input-row input:focus { border-color: var(--accent); }
+.input-row .unit {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text4);
+  width: 48px;
+}
+
+/* ─── METRICS GRID ─── */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.metric {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+}
+.metric .label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.metric .value {
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+}
+.metric .unit-sm {
+  font-size: 11px;
+  color: var(--text4);
+  margin-top: 4px;
+}
+
+/* ─── STEP BOX ─── */
+.step {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+}
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.step-title {
+  font-size: 14px;
+  font-weight: 600;
+  flex: 1;
+}
+.step-toggle {
+  font-size: 18px;
+  color: var(--text3);
+  transition: transform 0.2s;
+}
+.step-toggle.open { transform: rotate(180deg); }
+.step-body { display: none; }
+.step-body.open { display: block; animation: fadeUp 0.25s ease; }
+.step pre {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--text2);
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.step .result {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 0;
+}
+.step .detail {
+  font-size: 13px;
+  color: var(--text3);
+  margin-top: 4px;
+  line-height: 1.6;
+}
+
+/* ─── BAR ─── */
+.bar-wrap { margin-bottom: 14px; }
+.bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.bar-track {
+  width: 100%;
+  height: 7px;
+  background: var(--bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+/* ─── CHECKLIST ─── */
+.check-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.check-item:last-child { border-bottom: none; }
+.check-box {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  background: transparent;
+  color: transparent;
+  font-size: 13px;
+}
+.check-box.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.check-text { font-size: 13px; color: var(--text); }
+.check-note { font-size: 11px; color: var(--text4); margin-top: 2px; }
+
+/* ─── CYCLE ROW ─── */
+.cycle-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.cycle-row .idx {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text4);
+  width: 22px;
+}
+.cycle-row .small-label {
+  font-size: 11px;
+  color: var(--text3);
+}
+.cycle-row input {
+  width: 64px;
+  padding: 6px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  text-align: right;
+  outline: none;
+}
+.cycle-row input:focus { border-color: var(--accent); }
+.cycle-row .dt-val {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--orange);
+  min-width: 60px;
+}
+.btn-sm {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-add { background: var(--bg3); color: var(--accent); border: 1px solid var(--border); }
+.btn-add:hover { background: var(--bg4); }
+.btn-del { background: transparent; color: var(--text4); border: 1px solid transparent; }
+.btn-del:hover { color: var(--red); }
+
+.color-green { color: var(--green); }
+.color-red { color: var(--red); }
+.color-orange { color: var(--orange); }
+.color-blue { color: var(--blue); }
+.color-accent { color: var(--accent); }
+
+@media (max-width: 480px) {
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .input-row input { width: 80px; }
+  .input-row .unit { width: 40px; font-size: 11px; }
+  .header h1 { font-size: 18px; }
+  .tab-btn { font-size: 10px; padding: 8px 6px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="header">
+    <div class="tag">Komatsu PC1250-8</div>
+    <h1>Cooling System Calculator</h1>
+    <div class="sub">Lifetime Prediction · Radiator ΔT · Airflow · Washing Analysis</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('lifetime')">LIFETIME</button>
+    <button class="tab-btn" onclick="switchTab('radiator')">RADIATOR ΔT</button>
+    <button class="tab-btn" onclick="switchTab('washing')">WASHING</button>
+    <button class="tab-btn" onclick="switchTab('verify')">VERIFY</button>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- TAB 1: LIFETIME PREDICTION                              -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <div id="panel-lifetime" class="panel active">
+
+    <div class="card">
+      <div class="card-label">Input data operasi</div>
+      <div class="input-row">
+        <label>Coolant temperature</label>
+        <input id="lt-tc" type="number" value="75" min="30" max="110" oninput="calcLifetime()">
+        <span class="unit">°C</span>
+      </div>
+      <div class="input-row">
+        <label>Dust concentration</label>
+        <input id="lt-dust" type="number" value="800" min="0" max="3000" oninput="calcLifetime()">
+        <span class="unit">mg/m³</span>
+      </div>
+      <div class="input-row">
+        <label>Hours meter</label>
+        <input id="lt-hours" type="number" value="2000" min="0" max="50000" oninput="calcLifetime()">
+        <span class="unit">jam</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="card-label" style="margin:0">Thermal cycles (Miner's Rule)</div>
+        <button class="btn-sm btn-add" onclick="addCycle()">+ Tambah</button>
+      </div>
+      <div id="cycles-container"></div>
+    </div>
+
+    <div class="metrics" id="lt-metrics"></div>
+    <div id="lt-steps"></div>
+    <div class="card" id="lt-contrib"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- TAB 2: RADIATOR ΔT & AIRFLOW                           -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <div id="panel-radiator" class="panel">
+
+    <div class="card">
+      <div class="card-label">Data radiator</div>
+      <div class="input-row"><label>T_in (upper tank)</label><input id="rd-tin" type="number" value="92" oninput="calcRadiator()"><span class="unit">°C</span></div>
+      <div class="input-row"><label>T_out (lower tank)</label><input id="rd-tout" type="number" value="88" oninput="calcRadiator()"><span class="unit">°C</span></div>
+      <div class="input-row"><label>T_ambient</label><input id="rd-tamb" type="number" value="35" oninput="calcRadiator()"><span class="unit">°C</span></div>
+      <div class="input-row"><label>Coolant flow rate</label><input id="rd-mc" type="number" value="15" step="0.5" oninput="calcRadiator()"><span class="unit">kg/s</span></div>
+      <div class="input-row"><label>Q design (heat rejection)</label><input id="rd-qd" type="number" value="350" oninput="calcRadiator()"><span class="unit">kW</span></div>
+      <div class="input-row"><label>Radiator frontal area</label><input id="rd-af" type="number" value="3.2" step="0.1" oninput="calcRadiator()"><span class="unit">m²</span></div>
+      <div class="input-row"><label>Estimasi ΔT air</label><input id="rd-dta" type="number" value="20" oninput="calcRadiator()"><span class="unit">°C</span></div>
+    </div>
+
+    <div class="metrics" id="rd-metrics"></div>
+    <div id="rd-steps"></div>
+    <div class="card" id="rd-bars"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- TAB 3: WASHING ANALYSIS                                 -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <div id="panel-washing" class="panel">
+
+    <div class="card">
+      <div class="card-label">Parameter fin radiator</div>
+      <div class="input-row"><label>Fin pitch</label><input id="ws-fp" type="number" value="2.5" step="0.1" oninput="calcWashing()"><span class="unit">mm</span></div>
+      <div class="input-row"><label>Fin thickness</label><input id="ws-ft" type="number" value="0.15" step="0.01" oninput="calcWashing()"><span class="unit">mm</span></div>
+      <div class="input-row"><label>Fin height</label><input id="ws-fh" type="number" value="12" step="0.5" oninput="calcWashing()"><span class="unit">mm</span></div>
+      <div class="input-row"><label>Deposit thickness (per sisi)</label><input id="ws-dep" type="number" value="0.7" step="0.05" oninput="calcWashing()"><span class="unit">mm</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Parameter washing</div>
+      <div class="input-row"><label>Tekanan nozzle</label><input id="ws-pn" type="number" value="5" step="0.5" oninput="calcWashing()"><span class="unit">bar</span></div>
+      <div class="input-row"><label>Jarak nozzle ke fin</label><input id="ws-dist" type="number" value="40" oninput="calcWashing()"><span class="unit">cm</span></div>
+      <div class="input-row"><label>Diameter nozzle</label><input id="ws-nd" type="number" value="2" step="0.1" oninput="calcWashing()"><span class="unit">mm</span></div>
+      <div class="input-row"><label>Spray angle</label><input id="ws-ang" type="number" value="25" oninput="calcWashing()"><span class="unit">°</span></div>
+      <div class="input-row"><label>Dust concentration</label><input id="ws-dust" type="number" value="800" oninput="calcWashing()"><span class="unit">mg/m³</span></div>
+    </div>
+
+    <div class="metrics" id="ws-metrics"></div>
+    <div id="ws-steps"></div>
+    <div class="card" id="ws-recovery"></div>
+    <div class="card" id="ws-checklist"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- TAB 4: POST-WASH VERIFY                                 -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <div id="panel-verify" class="panel">
+
+    <div class="card">
+      <div class="card-label">Before wash (baseline)</div>
+      <div class="input-row"><label>T_in (upper)</label><input id="vf-btin" type="number" value="92" oninput="calcVerify()"><span class="unit">°C</span></div>
+      <div class="input-row"><label>T_out (lower)</label><input id="vf-btout" type="number" value="88" oninput="calcVerify()"><span class="unit">°C</span></div>
+    </div>
+    <div class="card">
+      <div class="card-label">After wash (pengukuran)</div>
+      <div class="input-row"><label>T_in (upper)</label><input id="vf-atin" type="number" value="85" oninput="calcVerify()"><span class="unit">°C</span></div>
+      <div class="input-row"><label>T_out (lower)</label><input id="vf-atout" type="number" value="76" oninput="calcVerify()"><span class="unit">°C</span></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Parameter umum</div>
+      <div class="input-row"><label>T_ambient</label><input id="vf-tamb" type="number" value="35" oninput="calcVerify()"><span class="unit">°C</span></div>
+      <div class="input-row"><label>Coolant flow rate</label><input id="vf-mc" type="number" value="15" step="0.5" oninput="calcVerify()"><span class="unit">kg/s</span></div>
+      <div class="input-row"><label>Q design</label><input id="vf-qd" type="number" value="350" oninput="calcVerify()"><span class="unit">kW</span></div>
+    </div>
+
+    <div class="metrics" id="vf-metrics"></div>
+    <div id="vf-steps"></div>
+    <div class="card" id="vf-summary"></div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════════════
+const EA=65, RG=0.008314, TREF=55, Q10=2, WK=1.5, WL=5000;
+const FA=0.005, DL=2000, MK=1e6, MM=3, CPC=3.5, CPA=1.005;
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+const $=id=>document.getElementById(id);
+const V=id=>parseFloat($(id).value)||0;
+const F=(v,d=2)=>Number(v).toFixed(d);
+const P=v=>F(v*100,1)+"%";
+
+function switchTab(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  $('panel-'+id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='lifetime') calcLifetime();
+  if(id==='radiator') calcRadiator();
+  if(id==='washing') calcWashing();
+  if(id==='verify') calcVerify();
+}
+
+function metricHTML(label,value,unit,color){
+  return `<div class="metric"><div class="label">${label}</div><div class="value" style="color:${color||'var(--text)'}">${value}</div>${unit?`<div class="unit-sm">${unit}</div>`:''}</div>`;
+}
+
+function stepHTML(num,title,formula,result,detail,accent,open){
+  const a=accent||'var(--accent)';
+  const id='step-'+num+'-'+title.slice(0,6).replace(/\W/g,'');
+  return `<div class="step"><div class="step-head" onclick="toggleStep('${id}')"><div class="step-num" style="background:${a}18;color:${a}">${num}</div><div class="step-title">${title}</div><div class="step-toggle ${open?'open':''}" id="tog-${id}">▾</div></div><div class="step-body ${open?'open':''}" id="body-${id}">${formula?`<pre>${formula}</pre>`:''}<div class="result" style="color:${a}">${result}</div>${detail?`<div class="detail">${detail}</div>`:''}</div></div>`;
+}
+
+function toggleStep(id){
+  const b=$('body-'+id), t=$('tog-'+id);
+  b.classList.toggle('open');
+  t.classList.toggle('open');
+}
+
+function barHTML(label,value,max,color,showPct){
+  const w=Math.min(100,(value/max)*100);
+  return `<div class="bar-wrap"><div class="bar-head"><span style="color:var(--text2)">${label}</span><span style="color:${color}">${showPct?F(w,1)+'%':F(value)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${color}"></div></div></div>`;
+}
+
+function statusOf(lti){
+  if(lti<0.3)return{l:'GOOD',c:'var(--green)'};
+  if(lti<0.6)return{l:'CAUTION',c:'var(--orange)'};
+  if(lti<0.8)return{l:'WARNING',c:'var(--red)'};
+  return{l:'CRITICAL',c:'var(--red)'};
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODEL FUNCTIONS
+// ═══════════════════════════════════════════════════════════════
+function arrhenius(Tc){const T=Tc+273.15,Tr=TREF+273.15;return Math.exp((EA/RG)*(1/Tr-1/T));}
+function vantHoff(Tc){return Math.pow(Q10,(Tc-TREF)/10);}
+function weibullR(t){return Math.exp(-Math.pow(t/WL,WK));}
+function weibullH(t){return(WK/WL)*Math.pow(t/WL,WK-1);}
+function foulingCalc(dust,t){const dn=Math.min(dust/DL,1);const Fv=1-Math.exp(-FA*t*dn);return{F:Fv,htc:1-0.5*Fv,dn};}
+
+// ═══════════════════════════════════════════════════════════════
+// THERMAL CYCLES
+// ═══════════════════════════════════════════════════════════════
+let cycles=[{peak:85,valley:60},{peak:78,valley:55},{peak:90,valley:50}];
+
+function renderCycles(){
+  let h='';
+  cycles.forEach((c,i)=>{
+    const dt=c.peak-c.valley;
+    h+=`<div class="cycle-row"><span class="idx">#${i+1}</span><span class="small-label">Peak</span><input type="number" value="${c.peak}" onchange="updateCycle(${i},'peak',this.value)"><span class="small-label">Valley</span><input type="number" value="${c.valley}" onchange="updateCycle(${i},'valley',this.value)"><span class="dt-val">ΔT = ${dt}°C</span>${cycles.length>1?`<button class="btn-sm btn-del" onclick="removeCycle(${i})">×</button>`:''}</div>`;
+  });
+  $('cycles-container').innerHTML=h;
+}
+function addCycle(){cycles.push({peak:80,valley:55});renderCycles();calcLifetime();}
+function removeCycle(i){cycles.splice(i,1);renderCycles();calcLifetime();}
+function updateCycle(i,field,val){cycles[i][field]=parseFloat(val)||0;renderCycles();calcLifetime();}
+
+// ═══════════════════════════════════════════════════════════════
+// TAB 1: LIFETIME PREDICTION
+// ═══════════════════════════════════════════════════════════════
+function calcLifetime(){
+  const Tc=V('lt-tc'), dust=V('lt-dust'), hours=V('lt-hours');
+  const Tk=Tc+273.15, Trk=TREF+273.15;
+
+  const arr=arrhenius(Tc), vh=vantHoff(Tc);
+  const thermal=0.6*arr+0.4*vh;
+  const f=foulingCalc(dust,hours);
+  const fImp=1-f.htc;
+  const wR=weibullR(hours), wD=1-wR, wH=weibullH(hours);
+
+  const cycData=cycles.map(c=>({dt:c.peak-c.valley}));
+  let mD=0;
+  cycData.forEach(c=>{if(c.dt>0)mD+=1/(MK/Math.pow(c.dt,MM));});
+
+  const raw=0.35*thermal+0.25*fImp+0.40*wD;
+  const lti=Math.min(1,raw);
+  const remaining=lti>=0.85?0:((0.85-lti)/(lti/hours))||0;
+  const s=statusOf(lti);
+
+  // Metrics
+  $('lt-metrics').innerHTML=
+    metricHTML('LIFETIME INDEX',F(lti,4),'',s.c)+
+    metricHTML('STATUS',s.l,'',s.c)+
+    metricHTML('REMAINING',remaining>0?Math.round(remaining):'0','hours',s.c);
+
+  // Steps
+  const inv1T = 1/Trk, inv1 = 1/Tk, diff1 = inv1T - inv1;
+  const eaR = EA/RG, exp1 = eaR * diff1;
+
+  let stepsH = '';
+  stepsH += stepHTML(1,'Arrhenius — Degradasi termal',
+`T     = ${Tc}°C = ${F(Tk)} K
+T_ref = ${TREF}°C = ${F(Trk)} K
+
+1/T_ref = ${F(inv1T,6)}    1/T = ${F(inv1,6)}
+Selisih = ${F(diff1,6)}
+
+Ea/R = ${EA} / ${RG} = ${F(eaR,1)}
+Eksponen = ${F(eaR,1)} × ${F(diff1,6)} = ${F(exp1,4)}
+
+k(T) = exp(${F(exp1,4)}) = ${F(arr,4)}`,
+    `Rate = ${F(arr,4)}× baseline`,
+    `Degradasi coolant ${F(arr,1)}× lebih cepat dari referensi ${TREF}°C`,
+    'var(--orange)',true);
+
+  stepsH += stepHTML(2,'Van\'t Hoff Q10 — Laju reaksi',
+`ΔT = ${Tc} − ${TREF} = ${Tc-TREF}°C
+Eksponen = ${Tc-TREF}/10 = ${F((Tc-TREF)/10)}
+
+rate = 2.0^${F((Tc-TREF)/10)} = ${F(vh,4)}`,
+    `Rate = ${F(vh,4)}× baseline`,'','#ED93B1');
+
+  stepsH += stepHTML(3,'Combined thermal degradation',
+`Thermal = 0.6 × Arrhenius + 0.4 × VanHoff
+        = 0.6 × ${F(arr,4)} + 0.4 × ${F(vh,4)}
+        = ${F(0.6*arr,4)} + ${F(0.4*vh,4)}
+        = ${F(thermal,4)}`,
+    `Combined = ${F(thermal,4)}`,'','var(--orange)');
+
+  let minerF = '';
+  cycData.forEach((c,i)=>{
+    if(c.dt>0){
+      const Ni=MK/Math.pow(c.dt,MM);
+      const di=1/Ni;
+      minerF+=`Siklus ${i+1}: ΔT=${c.dt}°C → N=${F(Ni,0)} → D=${F(di,6)}\n`;
+    }
+  });
+  minerF+=`\nTotal Miner's Damage = ${F(mD,6)}`;
+  stepsH += stepHTML(4,'Miner\'s Rule — Fatigue damage',minerF,
+    `D_miner = ${F(mD,6)} (${P(mD)} of failure)`,
+    mD>0?`Estimated cycles to failure: ~${Math.round(1/mD)}`:'',
+    'var(--accent)');
+
+  const fExp = -FA*hours*f.dn;
+  stepsH += stepHTML(5,'Fouling decay — Kontaminasi debu',
+`D_norm = ${dust}/${DL} = ${F(f.dn,4)}
+
+F(t) = 1 − exp(−0.005 × ${hours} × ${F(f.dn,4)})
+     = 1 − exp(${F(fExp,4)})
+     = 1 − ${F(Math.exp(fExp),6)}
+     = ${F(f.F,4)}
+
+HTC = 1 − 0.5 × ${F(f.F,4)} = ${F(f.htc,4)}
+Fouling impact = 1 − ${F(f.htc,4)} = ${F(fImp,4)}`,
+    `Fouling = ${F(f.F,4)} | HTC = ${P(f.htc)}`,
+    `Heat transfer coefficient turun menjadi ${P(f.htc)} dari kondisi bersih`,
+    'var(--orange)');
+
+  const tl=hours/WL;
+  stepsH += stepHTML(6,'Weibull — Reliabilitas statistik',
+`t/λ = ${hours}/${WL} = ${F(tl,4)}
+(t/λ)^k = ${F(tl,4)}^${WK} = ${F(Math.pow(tl,WK),6)}
+
+R(t) = exp(−${F(Math.pow(tl,WK),6)}) = ${F(wR,4)}
+Damage = 1 − R(t) = ${F(wD,4)}
+
+h(t) = (${WK}/${WL}) × (${F(tl,4)})^${F(WK-1,1)}
+     = ${F(wH,6)} per jam`,
+    `Reliability = ${P(wR)} | Damage = ${P(wD)}`,
+    `Probabilitas ${P(wR)} komponen masih berfungsi pada ${hours} jam`,
+    'var(--blue)');
+
+  stepsH += stepHTML(7,'Composite Lifetime Index',
+`LTI = (0.35 × ${F(thermal,4)}) + (0.25 × ${F(fImp,4)}) + (0.40 × ${F(wD,4)})
+    = ${F(0.35*thermal,4)} + ${F(0.25*fImp,4)} + ${F(0.40*wD,4)}
+    = ${F(raw,4)}${raw>1?' → clipped to 1.0':''}`,
+    `LTI = ${F(lti,4)} → ${s.l}`,
+    remaining>0?`Estimasi sisa umur: ${Math.round(remaining)} jam`:'Sudah melewati batas end-of-life',
+    s.c, true);
+
+  $('lt-steps').innerHTML=stepsH;
+
+  // Contribution bars
+  const total=0.35*thermal+0.25*fImp+0.40*wD;
+  $('lt-contrib').innerHTML=`<div class="card-label">Kontribusi kerusakan</div>`+
+    barHTML('Thermal (35%)',0.35*thermal,Math.max(1,total),'var(--orange)',true)+
+    barHTML('Fouling (25%)',0.25*fImp,Math.max(1,total),'var(--accent)',true)+
+    barHTML('Weibull (40%)',0.40*wD,Math.max(1,total),'var(--blue)',true);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TAB 2: RADIATOR ΔT
+// ═══════════════════════════════════════════════════════════════
+function calcRadiator(){
+  const Tin=V('rd-tin'),Tout=V('rd-tout'),Tamb=V('rd-tamb');
+  const mc=V('rd-mc'),Qd=V('rd-qd'),Af=V('rd-af'),dtAir=V('rd-dta');
+
+  const dt=Tin-Tout;
+  const Qa=mc*CPC*dt;
+  const deficit=Qd-Qa;
+  const defPct=Qd>0?(deficit/Qd)*100:0;
+  const dtReq=Qd/(mc*CPC);
+  const eps=(Tin-Tamb)>0?dt/(Tin-Tamb):0;
+  const epsReq=(Tin-Tamb)>0?dtReq/(Tin-Tamb):0;
+
+  const rho=1.225*(293.15/(Tamb+273.15));
+  const maReq=dtAir>0?Qd/(CPA*dtAir):0;
+  const VdReq=rho>0?maReq/rho:0;
+  const vReq=Af>0?VdReq/Af:0;
+  const cfmReq=VdReq*2118.88;
+
+  const maAct=dtAir>0?Qa/(CPA*dtAir):0;
+  const VdAct=rho>0?maAct/rho:0;
+  const vAct=Af>0?VdAct/Af:0;
+  const cfmAct=VdAct*2118.88;
+  const afRatio=VdReq>0?VdAct/VdReq:0;
+
+  const dtOk=dt>=8, cG='var(--green)', cR='var(--red)', cO='var(--orange)';
+
+  $('rd-metrics').innerHTML=
+    metricHTML('ΔT COOLANT',F(dt,1)+'°C','',dtOk?cG:cR)+
+    metricHTML('Q ACTUAL',F(Qa,0),'kW',Qa>=Qd?cG:cR)+
+    metricHTML('EFFECTIVENESS',P(eps),'',eps>=0.15?cG:cR);
+
+  let st='';
+  st+=stepHTML(1,'Heat balance — Panas yang dibuang',
+`Q_actual = ṁ_c × Cp_c × ΔT
+         = ${mc} × ${CPC} × (${Tin} − ${Tout})
+         = ${mc} × ${CPC} × ${dt}
+         = ${F(Qa,1)} kW
+
+Q_required = ${Qd} kW
+Defisit    = ${Qd} − ${F(Qa,1)} = ${F(deficit,1)} kW (${F(defPct,1)}%)
+
+ΔT seharusnya = Q/${mc}×${CPC} = ${F(dtReq,1)}°C`,
+    deficit>0?`Defisit ${F(deficit,0)} kW — radiator kurang ${F(defPct,0)}%`:'Radiator membuang cukup panas',
+    '',deficit>0?cR:cG,true);
+
+  st+=stepHTML(2,'Effectiveness radiator',
+`ε = (T_in − T_out) / (T_in − T_amb)
+  = (${Tin} − ${Tout}) / (${Tin} − ${Tamb})
+  = ${dt} / ${Tin-Tamb}
+  = ${F(eps,4)} (${P(eps)})
+
+ε minimum = ${F(epsReq,4)} (${P(epsReq)})
+ε normal  = 0.15 − 0.25 (15−25%)`,
+    `ε = ${P(eps)} ${eps<0.10?'← SANGAT RENDAH':eps<0.15?'← Rendah':'← OK'}`,
+    '',eps>=0.15?cG:eps>=0.10?cO:cR,true);
+
+  st+=stepHTML(3,'Airflow — Required vs actual',
+`ρ_air (${Tamb}°C) = ${F(rho,3)} kg/m³
+
+AIRFLOW REQUIRED (untuk Q = ${Qd} kW):
+  ṁ_a = ${Qd} / (${CPA} × ${dtAir}) = ${F(maReq,2)} kg/s
+  V̇   = ${F(maReq,2)} / ${F(rho,3)} = ${F(VdReq,2)} m³/s
+  v   = ${F(VdReq,2)} / ${Af} = ${F(vReq,2)} m/s
+  CFM = ${Math.round(cfmReq)}
+
+AIRFLOW ACTUAL (estimasi dari Q = ${F(Qa,0)} kW):
+  ṁ_a = ${F(Qa,1)} / (${CPA} × ${dtAir}) = ${F(maAct,2)} kg/s
+  V̇   = ${F(maAct,2)} / ${F(rho,3)} = ${F(VdAct,2)} m³/s
+  v   = ${F(VdAct,2)} / ${Af} = ${F(vAct,2)} m/s
+  CFM = ${Math.round(cfmAct)}
+
+Ratio = ${Math.round(cfmAct)} / ${Math.round(cfmReq)} = ${P(afRatio)}`,
+    `Airflow actual ≈ ${P(afRatio)} dari required`,
+    afRatio<0.7?'Airflow kurang dari 70% — periksa fan, belt, fouling':'Airflow dalam range acceptable',
+    afRatio>=0.8?cG:afRatio>=0.6?cO:cR,true);
+
+  $('rd-steps').innerHTML=st;
+
+  $('rd-bars').innerHTML=`<div class="card-label">Perbandingan</div>`+
+    barHTML('Q actual vs design',Qa,Qd,Qa>=Qd*0.9?cG:cR,true)+
+    barHTML('ε vs normal (20%)',eps*100,20,eps>=0.15?cG:cR,true)+
+    barHTML('Airflow ratio',afRatio*100,100,afRatio>=0.8?cG:cR,true);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TAB 3: WASHING
+// ═══════════════════════════════════════════════════════════════
+function calcWashing(){
+  const fp=V('ws-fp'),ft=V('ws-ft'),fh=V('ws-fh'),dep=V('ws-dep');
+  const pn=V('ws-pn'),dist=V('ws-dist'),nd=V('ws-nd'),ang=V('ws-ang'),dust=V('ws-dust');
+
+  const E=69e9, tm=ft/1000, Lm=fh/1000;
+  const I=(1*Math.pow(tm,3))/12;
+  const Pcr=(Math.PI*Math.PI*E*I)/(Lm*Lm);
+  const PcrBar=Pcr/1e5;
+
+  const dm=nd/1000, distM=dist/100;
+  const halfA=(ang/2)*(Math.PI/180);
+  const spread=2*distM*Math.tan(halfA);
+  const Psurf=pn*1e5*Math.pow(dm/spread,2);
+  const PsurfBar=Psurf/1e5;
+  const safety=Psurf>0?Pcr/Psurf:999;
+
+  const gapC=fp-ft, gapF=Math.max(0,gapC-2*dep);
+  const sigC=gapC/fp, sigF=gapF/fp;
+  const areaLoss=1-(sigF/sigC);
+
+  const DhC=4*(gapC*fh)/(2*(gapC+fh));
+  const DhF=gapF>0?4*(gapF*fh)/(2*(gapF+fh)):0;
+
+  const vR=sigF>0?sigC/sigF:999;
+  const dpR=DhF>0?Math.pow(vR,2)*Math.pow(DhC/DhF,1.25):999;
+  const flowRed=1/Math.sqrt(dpR);
+
+  const dn=Math.min(dust/DL,1);
+  const tW=dn>0?-Math.log(0.5)/(FA*dn):Infinity;
+
+  const safe=safety>5, cG='var(--green)',cR='var(--red)',cO='var(--orange)',cB='var(--blue)';
+
+  $('ws-metrics').innerHTML=
+    metricHTML('SAFETY RATIO',safety>99?'>99':F(safety,1)+'×','',safe?cG:cR)+
+    metricHTML('AREA LOSS',P(areaLoss),'',areaLoss>0.5?cR:cO)+
+    metricHTML('WASH INTERVAL',tW<Infinity?Math.round(tW):'∞','hours',cB);
+
+  let st='';
+  st+=stepHTML(1,'Fin buckling pressure (P_cr)',
+`E = 69 GPa (aluminium)
+t = ${ft} mm = ${F(tm,6)} m
+L = ${fh} mm = ${F(Lm,4)} m
+
+I = b×t³/12 = ${F(I,3)} × 10⁻¹³ m⁴
+
+P_cr = π²×E×I / L²
+     = ${F(Pcr,1)} Pa
+     = ${F(PcrBar,4)} bar`,
+    `P_critical = ${F(Pcr,0)} Pa (${F(PcrBar,4)} bar)`,
+    'Tekanan di atas nilai ini akan membengkokkan fin secara permanen',cB,true);
+
+  st+=stepHTML(2,'Tekanan di permukaan fin',
+`Nozzle: ${pn} bar, ⌀${nd} mm, angle ${ang}°
+Jarak: ${dist} cm
+
+Spread = 2 × ${F(distM,2)} × tan(${F(ang/2,1)}°)
+       = ${F(spread,4)} m
+
+P_surface = ${pn} × (${F(dm,4)} / ${F(spread,4)})²
+          = ${F(PsurfBar,6)} bar = ${F(Psurf,1)} Pa
+
+Safety = P_cr / P_surface
+       = ${F(Pcr,0)} / ${F(Psurf,1)}
+       = ${F(safety,1)}×`,
+    safe?`AMAN — safety ${F(safety,1)}× (>5×)`:`BAHAYA — fin bisa collapse! Ratio ${F(safety,1)}×`,
+    safe?'Tekanan di fin jauh di bawah batas buckling':'Naikkan jarak atau turunkan tekanan!',
+    safe?cG:cR,true);
+
+  st+=stepHTML(3,'Analisis fouling — Open area',
+`Gap bersih = ${fp} − ${ft} = ${F(gapC,2)} mm
+Gap kotor  = ${F(gapC,2)} − 2×${dep} = ${F(gapF,2)} mm
+
+σ bersih = ${F(sigC,4)}    σ kotor = ${F(sigF,4)}
+Area loss = ${P(areaLoss)}
+
+D_h bersih = ${F(DhC,2)} mm
+D_h kotor  = ${F(DhF,2)} mm
+
+ΔP ratio = (${F(vR,2)})² × (${F(DhF>0?DhC/DhF:0,2)})^1.25
+         = ${F(dpR,1)}×
+
+Airflow reduction = 1/√(${F(dpR,1)}) = ${P(flowRed)}`,
+    `Airflow turun ke ${P(flowRed)} dari kondisi bersih`,
+    '',flowRed>0.7?cO:cR,true);
+
+  st+=stepHTML(4,'Washing interval',
+`Target: wash sebelum F = 0.50 (HTC loss 25%)
+Dust = ${dust} mg/m³, D_norm = ${F(dn,4)}
+
+0.50 = 1 − exp(−0.005 × t × ${F(dn,4)})
+exp(−${F(FA*dn,6)} × t) = 0.50
+t = 0.693 / ${F(FA*dn,6)}
+t = ${tW<Infinity?F(tW,0):'∞'} jam`,
+    `Wash setiap ${tW<Infinity?Math.round(tW):'∞'} jam`,
+    '',cB,true);
+
+  $('ws-steps').innerHTML=st;
+
+  $('ws-recovery').innerHTML=`<div class="card-label">Estimasi recovery setelah washing</div>`+
+    barHTML('Compressed air only (2-3 bar)',50,100,cO,true)+
+    barHTML('Low-pressure water (3-5 bar, 40°C)',78,100,cG,true)+
+    barHTML('Chemical + low-pressure rinse',92,100,cB,true)+
+    `<div style="font-family:var(--mono);font-size:12px;color:var(--red);margin-top:10px">⚠ High pressure (>10 bar) = FIN COLLAPSE — JANGAN!</div>`;
+
+  const checks=[
+    ['Engine OFF, coolant < 50°C','Thermal shock prevention'],
+    [`Nozzle ≤ 7 bar, jarak ≥ 30 cm`,`Safety factor dari P_cr = ${F(PcrBar,4)} bar`],
+    ['Spray dari sisi ENGINE (reverse flow)','Dorong debris keluar, bukan masuk'],
+    ['Flat fan nozzle 25°-40°','Distribusi merata, bukan pinpoint'],
+    ['Tegak lurus terhadap fin (90°)','Sudut miring membengkokkan fin'],
+    ['Top-down sweep, overlap 50%','Systematic coverage'],
+    ['Backlight test setelah wash','Cahaya harus merata melalui semua fin'],
+    ['Post-wash: ukur ΔT setelah warm-up','Gunakan tab VERIFY →'],
+  ];
+  $('ws-checklist').innerHTML=`<div class="card-label">Washing checklist</div>`+
+    checks.map(([t,n],i)=>`<div class="check-item"><div class="check-box" id="chk${i}" onclick="this.classList.toggle('checked');this.textContent=this.classList.contains('checked')?'✓':''"></div><div><div class="check-text">${t}</div><div class="check-note">${n}</div></div></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TAB 4: VERIFY
+// ═══════════════════════════════════════════════════════════════
+function calcVerify(){
+  const bTin=V('vf-btin'),bTout=V('vf-btout'),aTin=V('vf-atin'),aTout=V('vf-atout');
+  const Tamb=V('vf-tamb'),mc=V('vf-mc'),Qd=V('vf-qd');
+
+  const dtB=bTin-bTout, dtA=aTin-aTout;
+  const Qb=mc*CPC*dtB, Qa=mc*CPC*dtA;
+  const epsB=(bTin-Tamb)>0?dtB/(bTin-Tamb):0;
+  const epsA=(aTin-Tamb)>0?dtA/(aTin-Tamb):0;
+  const recQ=(Qd-Qb)>0?((Qa-Qb)/(Qd-Qb))*100:0;
+  const dtImp=dtB>0?((dtA-dtB)/dtB)*100:0;
+
+  const ok=recQ>=60, cG='var(--green)',cR='var(--red)',cO='var(--orange)',cB='var(--blue)';
+
+  $('vf-metrics').innerHTML=
+    metricHTML('ΔT IMPROVEMENT','+'+F(dtImp,0)+'%','',dtImp>50?cG:cO)+
+    metricHTML('Q RECOVERY',F(recQ,0)+'%','',ok?cG:cO)+
+    metricHTML('VERDICT',ok?'PASS':'REWORK','',ok?cG:cR);
+
+  let st='';
+  st+=stepHTML(1,'Perbandingan before vs after',
+`BEFORE WASH:
+  ΔT = ${bTin} − ${bTout} = ${dtB}°C
+  Q  = ${mc} × ${CPC} × ${dtB} = ${F(Qb,1)} kW
+  ε  = ${dtB}/(${bTin}−${Tamb}) = ${P(epsB)}
+
+AFTER WASH:
+  ΔT = ${aTin} − ${aTout} = ${dtA}°C
+  Q  = ${mc} × ${CPC} × ${dtA} = ${F(Qa,1)} kW
+  ε  = ${dtA}/(${aTin}−${Tamb}) = ${P(epsA)}`,
+    `ΔT: ${dtB}°C → ${dtA}°C (+${F(dtImp,0)}%)`,
+    '',cB,true);
+
+  st+=stepHTML(2,'Heat rejection recovery',
+`Recovery = (Q_after − Q_before) / (Q_design − Q_before) × 100%
+         = (${F(Qa,1)} − ${F(Qb,1)}) / (${Qd} − ${F(Qb,1)}) × 100%
+         = ${F(Qa-Qb,1)} / ${F(Qd-Qb,1)} × 100%
+         = ${F(recQ,1)}%`,
+    recQ>=80?`Excellent — ${F(recQ,0)}% recovery`:recQ>=60?`Acceptable — ${F(recQ,0)}% recovery`:`Insufficient — hanya ${F(recQ,0)}% recovery`,
+    recQ<60?'Recovery rendah: kemungkinan internal fouling, tube bocor/plug, atau deposit mineral keras':'',
+    recQ>=80?cG:recQ>=60?cO:cR,true);
+
+  $('vf-steps').innerHTML=st;
+
+  $('vf-summary').innerHTML=`<div class="card-label">Improvement summary</div>`+
+    barHTML('ΔT coolant',dtA,15,dtA>=8?cG:cO,false)+
+    barHTML('Effectiveness ε',epsA*100,25,epsA>=0.15?cG:cO,true)+
+    barHTML('Heat rejection Q',Qa,Qd,Qa>=Qd*0.9?cG:cO,false)+
+    `<div style="font-size:13px;color:var(--text3);margin-top:14px;line-height:1.7">${
+      dtA>=8?'✅ ΔT ≥ 8°C — cooling system beroperasi normal setelah washing.'
+      :dtA>=6?'⚠️ ΔT 6-8°C — marginal, monitor closely dan jadwalkan washing ulang lebih cepat.'
+      :'❌ ΔT < 6°C — washing tidak cukup. Investigasi: internal fouling, tube leak, fan problem.'
+    }</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+renderCycles();
+calcLifetime();
+</script>
+
+</body>
+</html>
